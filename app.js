@@ -123,7 +123,8 @@ function planCover(key){
  if(Object.hasOwn(exampleTitles,ref)){
   return {title:exampleTitles[ref],gif:'media/examples/'+ref+'.gif',label:'自制示例',example:ref};
  }
- return {title:moves[ref].name,gif:movementMedia[ref].gif,label:moves[ref].key===key?'方案动作':'同部位示例'};
+ const move=moves[ref];
+ return {title:move.name,gif:movementMedia[ref].gif,label:move.key===key?'方案动作':'同部位示例',move};
 }
 function coverThumb(key){
  const {gif,title,label,example}=planCover(key);
@@ -210,16 +211,33 @@ function splitPage(){
  return `<div class="paper inset">${small('当前分化')}${heading(nDay(state.split))}
  <div class="parts">${state.order.map(d=>'<b class="option">'+d+'</b>').join('')}</div></div>${btn('split','调整训练安排','primary center')}`;
 }
+function coverGuide(key,{title,move}){
+ const {focus,steps,check}=movementGuides[title];
+ // Covers borrowed from another plan must not inherit that plan's sets or reps.
+ const dose=move?.key===key
+   ?`<div class="guide-dose"><span>本动作组次</span><b>${move.sets} 组 ${move.reps.includes('/')?'·':'×'} ${move.reps}</b></div>`
+   :'';
+ return `<section class="cover-guide" aria-label="${title}动作细节">
+ <div class="guide-facts"><div><span>主要部位</span><b>${focus}</b></div>${dose}</div>
+ <h3>动作要点</h3>
+ <ol class="guide-steps">${steps.map(([phase,cue])=>`<li><b>${phase}</b><span>${cue}</span></li>`).join('')}</ol>
+ <p class="guide-tip">${icon('info')}<b>自查</b><span>${check}</span></p>
+ </section>`;
+}
 function detail(key){
  const {s,i,name,day,mins}=groupKey(key);
- const {gif,title,label,example}=planCover(key);
+ const cover=planCover(key);
+ const {gif,title,label,example,move}=cover;
+ const more=example?'<a href="media/examples/index.html#'+example+'">动作依据</a>':
+  notes[title]?btn('note:'+move.id,'查看知识卡'+icon('next'),'guide-card'):'';
  const source=s===0?'谭师增肌三分化学习笔记':s===2?'谭师三分化训练':'';
  const intro=`<div class="paper topcard plan-intro">
  <div class="line"><div><h2>${name}</h2><b><mark>${day}</mark></b></div>
  <span class="plan-time">${icon('time')}${mins} 分钟</span></div>
  ${source?small((s===0?'最近更新 · ':'')+'健身房 · 来源　'+source):''}
  <figure class="plan-cover"><img src="${gif}" alt="${title}" decoding="async">
- <figcaption><span>${label}</span><b>${title}</b>${example?'<a href="media/examples/index.html#'+example+'">动作依据</a>':''}</figcaption></figure>
+ <figcaption><span>${label}</span><b>${title}</b>${more}</figcaption></figure>
+ ${coverGuide(key,cover)}
  ${sessions[key]?'':small('仅收录了训练部位和时长，尚未核实原方案是否包含此动作。')}</div>`;
  if(!sessions[key]){
   return intro+heading('同系列方案')+'<div class="paper">'+partList(s)+'</div><p class="fine">以下方案可查看完整动作表。</p><div class="stack">'+
