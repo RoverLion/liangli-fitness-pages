@@ -1,0 +1,210 @@
+.llsetup {
+  position: relative;
+  text-align: left;
+  color: #33271f;
+  line-height: 1.45;
+  container-type: inline-size;
+  --llsetup-accent: #a8612a;
+  --llsetup-line: #d78c54;
+}
+.llsetup * { box-sizing: border-box; }
+.llsetup :is(h2,h3,p) { margin: 0; }
+.llsetup h2 { font-size: 23px; font-weight: 750; line-height: 1.35; }
+.llsetup h3 { font-size: 16px; font-weight: 700; line-height: 1.4; }
+.llsetup p { color: #8b796a; font-size: 13px; font-weight: 400; }
+.llsetup button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.llsetup button:focus-visible { outline: 2px solid var(--llsetup-accent); outline-offset: 2px; }
+.llsetup button:active:not(.llsetup-day) { filter: brightness(.96); }
+.llsetup .llsetup-close {
+  position: absolute;
+  z-index: 3;
+  top: -10px;
+  right: -10px;
+  color: #634e3f;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.llsetup-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 30px 0 0;
+}
+.llsetup-intro p { margin-top: 5px; }
+.llsetup .llsetup-intro .art { width: min(24%,85px); height: auto; aspect-ratio: 1; }
+.llsetup-section { margin-top: 19px; }
+.llsetup-options {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+.llsetup-options button {
+  min-width: 0;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 550;
+  color: #514037;
+  background: #f2eae2;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+}
+.llsetup-options button[aria-pressed="true"] {
+  color: #7e401b;
+  background: #fee7d4;
+  border-color: var(--llsetup-line);
+  box-shadow: inset 0 0 0 .5px var(--llsetup-line);
+  font-weight: 650;
+}
+.llsetup-options button .art { display: block; height: auto; aspect-ratio: 1; }
+.llsetup-gender button { gap: 12px; font-size: 16px; min-height: 63px; }
+.llsetup-gender button .art { width: 45px; }
+.llsetup-level button { padding: 8px 3px 10px; flex-direction: column; gap: 6px; font-size: 14px; }
+.llsetup-level button .art { width: min(68%,67px); }
+.llsetup .llsetup-tip {
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  padding: 19px 0 13px;
+}
+.llsetup .llsetup-confirm {
+  width: 100%;
+  min-height: 51px;
+  color: #fffaf6;
+  background: var(--llsetup-accent);
+  border-radius: 100px;
+  font-weight: 650;
+  font-size: 16px;
+  letter-spacing: .4px;
+}
+.llsetup-split .llsetup-close { right: auto; left: -10px; }
+.llsetup-split-head { text-align: center; padding-top: 2px; }
+.llsetup-split-head p { font-size: 14px; color: #886d58; }
+.llsetup-split-head h2 { margin-top: 7px; font-weight: 750; font-size: 30px; }
+.llsetup-arc {
+  position: relative;
+  width: min(96%, 338px);
+  aspect-ratio: 340/154;
+  margin: 22px auto 27px;
+}
+.llsetup-arc svg { width: 100%; height: auto; display: block; }
+.llsetup-arc button {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  width: 15.5%;
+  min-width: 40px;
+  aspect-ratio: 1;
+  font-size: 20px;
+  font-weight: 650;
+  color: #997455;
+  font-variant-numeric: tabular-nums;
+}
+.llsetup-arc button[aria-pressed="true"] {
+  color: #fffaf2;
+  background: var(--llsetup-accent);
+  border: 3px solid #fffbf6;
+  box-shadow: 0 0 0 1.5px #d09868, 0 4px 9px #8f531c21;
+}
+.llsetup-sequence-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #eee4d7;
+  padding-top: 21px;
+}
+.llsetup .llsetup-add {
+  background: #f5e7d9;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 100px;
+  color: #92582c;
+  min-height: 34px;
+  padding: 0 14px;
+}
+.llsetup-sequence {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(4px, 2cqi, 9px);
+  margin: 19px auto 0;
+}
+.llsetup-slot { position: relative; min-width: 0; }
+.llsetup-day {
+  position: relative;
+  width: 100%;
+  flex-direction: column;
+  gap: 10px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  transition: transform .14s ease;
+}
+.llsetup-day span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 56px;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+  border-radius: 12px;
+  color: #634833;
+  background: #f3e8dc;
+}
+.llsetup-cardio span { color: #607150; background: #e7ecda; }
+.llsetup-grip { color: #b8a48f; }
+.llsetup-day:is([aria-pressed="true"], .llsetup-dragging) span {
+  color: #854621;
+  background: #fee7d4;
+  box-shadow: inset 0 0 0 1.5px var(--llsetup-line);
+}
+.llsetup-day:is([aria-pressed="true"], .llsetup-dragging) .llsetup-grip { color: var(--llsetup-accent); }
+.llsetup .llsetup-dragging { z-index: 4; transition: none; cursor: grabbing; }
+.llsetup-dragging span { filter: drop-shadow(0 6px 5px #79481d23); }
+.llsetup .llsetup-remove {
+  position: absolute;
+  top: -10px;
+  right: -7px;
+  width: 26px;
+  height: 26px;
+  background: #967f6c;
+  border-radius: 50%;
+  border: 3px solid #fffbf6;
+  font: 17px/1 Arial,sans-serif;
+  color: #fff;
+}
+.llsetup-sequence:has(.llsetup-dragging) .llsetup-remove { visibility: hidden; }
+.llsetup-sequence:has(.llsetup-slot:nth-child(6)) .llsetup-day span { font-size: 13px; border-radius: 9px; }
+.llsetup-split .llsetup-tip { padding: 19px 0 25px; }
+@container (max-width: 328px) {
+  .llsetup-intro { padding-right: 23px; }
+  .llsetup-intro h2 { font-size: 20px; }
+  .llsetup-intro p { font-size: 12px; }
+  .llsetup-options { gap: 7px; }
+  .llsetup-level button { font-size: 13px; }
+  .llsetup-sequence { gap: 4px; }
+  .llsetup-sequence:has(.llsetup-slot:nth-child(6)) .llsetup-day span { font-size: 12px; }
+}
+@media (max-height: 750px) {
+  .llsetup-intro { padding-top: 3px; }
+  .llsetup .llsetup-intro .art { width: 62px; }
+  .llsetup-section { margin-top: 14px; }
+  .llsetup-gender button { min-height: 51px; }
+  .llsetup-gender button .art { width: 38px; }
+  .llsetup-level button .art { width: 46px; }
+  .llsetup .llsetup-tip { padding: 13px 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .llsetup-day { transition: none; }
+}
