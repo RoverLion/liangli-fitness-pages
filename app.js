@@ -99,8 +99,35 @@ function draw(){
  if(picker)picker.parentElement.scrollLeft=Math.max(0,picker.offsetLeft-picker.parentElement.clientWidth/2+picker.clientWidth/2);
 }
 function groupKey(key){
- const [s,i]=key.split('-').map(Number), [name,type,pic,days]=series[s];
- return {s,i,name,type,day:days[i][0],mins:days[i][1],pic:days[i][2]};
+ const [s,i]=key.split('-').map(Number), [name,type,,days]=series[s];
+ return {s,i,name,type,day:days[i][0],mins:days[i][1]};
+}
+// Series and day indices mirror series[]. Numeric references are recorded movement IDs.
+const coverRefs=[
+ ['0-0-1-0','0-1-1-0','0-2-1-2'],
+ ['raise','2-1-1-0','2-0-1-0','0-2-1-2'],
+ ['2-0-1-0','2-1-1-0','2-2-1-0'],
+ ['0-1-1-0','0-0-1-0','raise','curl','0-2-1-0','2-2-1-0','crunch'],
+ ['2-0-1-0','0-1-1-0','2-2-1-0','raise'],
+ ['0-1-1-0','2-2-1-0','2-0-1-0'],
+ ['wall','curl','raise','2-2-1-0'],
+ ['chest','bend','calf','neck'],
+ ['2-1-1-0','0-2-1-2']
+];
+const exampleTitles={
+ raise:'哑铃侧平举',curl:'哑铃弯举',crunch:'仰卧卷腹',wall:'靠墙俯卧撑',
+ chest:'坐姿扩胸伸展',bend:'站姿体侧屈',calf:'扶墙小腿拉伸',neck:'坐姿颈部转动'
+};
+function planCover(key){
+ const [s,i]=key.split('-'),ref=coverRefs[s][i];
+ if(Object.hasOwn(exampleTitles,ref)){
+  return {title:exampleTitles[ref],gif:'media/examples/'+ref+'.gif',label:'自制示例',example:ref};
+ }
+ return {title:moves[ref].name,gif:movementMedia[ref].gif,label:moves[ref].key===key?'方案动作':'同部位示例'};
+}
+function coverThumb(key){
+ const {gif,title,label,example}=planCover(key);
+ return `<span class="cover-thumb"><img src="${gif}" alt="${title}" loading="lazy" decoding="async">${example?'<em>'+label+'</em>':''}</span>`;
 }
 function dayKeys(d){
  if(d==='有氧')return [];
@@ -120,8 +147,8 @@ function dayKeys(d){
  return found.slice(0,2);
 }
 function planCard(k){
- const {name,day,mins,pic,s}=groupKey(k);
- return btn('detail:'+k,`${s===0?'<em class="tape">最近更新</em>':''}${art(pic)}
+ const {name,day,mins,s}=groupKey(k);
+ return btn('detail:'+k,`${s===0?'<em class="tape">最近更新</em>':''}${coverThumb(k)}
  <span class="card-copy"><b>${name}</b><strong><mark>${day}</mark></strong>
  <span class="duration">${icon('time')} ${mins} 分钟</span><span class="primary">查看方案</span></span>`,'feature');
 }
@@ -149,21 +176,21 @@ function addMenu(which=-1){
  sheet(sheetTop('添加')+options.map(([pic,n,t],i)=>`<div class="menu-option">${btn('add:'+(i===which?-1:i),art(pic)+'<span><b>'+n+'</b>'+small(t)+'</span>'+icon('down'),'row')}${which===i?'<div class="parts">'+contents[i]+'</div>':''}</div>`).join(''));
 }
 function discovery(){
- return `${heading('专项训练')}<div class="tiles">${series.slice(5).map(([n,t,p,,label],i)=>btn('special:'+(i+5),art(p)+'<span><b>'+label+'</b>'+small(t)+'</span>','paper tile')).join('')}</div>
+ return `${heading('专项训练')}<div class="tiles">${series.slice(5).map(([,t,,,label],i)=>btn('special:'+(i+5),coverThumb((i+5)+'-0')+'<span><b>'+label+'</b>'+small(t)+'</span>','paper tile')).join('')}</div>
  ${heading('训练系列',small('持续更新中…'))}
- <div class="stack">${series.slice(0,5).map(([n,t,p],s)=>`<div class="paper">
- <div class="line">${btn('expand:'+s,art(p)+'<span><b>'+n+'</b>'+small(t)+'</span>','row')}
+ <div class="stack">${series.slice(0,5).map(([n,t],s)=>`<div class="paper">
+ <div class="line">${btn('expand:'+s,coverThumb(s+'-0')+'<span><b>'+n+'</b>'+small(t)+'</span>','row')}
  ${expanded===s?btn('adopt:'+s,'采用','outline'):s===0?'<span class="news">最近更新</span>':''}
  ${btn('expand:'+s,icon(expanded===s?'down':'next'),'round',expanded===s?'收起':'展开')}</div>
  ${expanded===s?partList(s):''}</div>`).join('')}</div>`;
 }
 function partList(s){
- return '<div class="part-list">'+series[s][3].map(([day,m,p],i)=>btn('detail:'+s+'-'+i,
-  `<span><b>${day}</b>${small(m+' 分钟')}</span>${s>4?art(p):''}${icon('next')}`,'row')).join('')+'</div>';
+ return '<div class="part-list">'+series[s][3].map(([day,m],i)=>btn('detail:'+s+'-'+i,
+  `${coverThumb(s+'-'+i)}<span><b>${day}</b>${small(m+' 分钟')}</span>${icon('next')}`,'row')).join('')+'</div>';
 }
 function special(s){
- const [name,t,p]=series[s];
- return `<div class="paper row topcard">${art(p)}<div><h2>${name}</h2>${small(t)}</div>${s<7?btn('adopt:'+s,'采用','outline'):''}</div>
+ const [name,t]=series[s];
+ return `<div class="paper row topcard">${coverThumb(s+'-0')}<div><h2>${name}</h2>${small(t)}</div>${s<7?btn('adopt:'+s,'采用','outline'):''}</div>
  ${heading('选择部位')}<div class="paper">${partList(s)}</div>`;
 }
 function adopt(s){
@@ -184,13 +211,22 @@ function splitPage(){
  <div class="parts">${state.order.map(d=>'<b class="option">'+d+'</b>').join('')}</div></div>${btn('split','调整训练安排','primary center')}`;
 }
 function detail(key){
- const {s,i,name,pic,day,mins}=groupKey(key);
+ const {s,i,name,day,mins}=groupKey(key);
+ const {gif,title,label,example}=planCover(key);
  const source=s===0?'谭师增肌三分化学习笔记':s===2?'谭师三分化训练':'';
- const intro=`<div class="paper row topcard">${art(pic)}<div><h2>${name}</h2><b><mark>${day}</mark></b>
- ${source?small('来源　'+source):''}<small class="brown">${s===0?'最近更新 · ':''}${source?'健身房 · ':''}${mins} 分钟</small></div></div>`;
+ const intro=`<div class="paper topcard plan-intro">
+ <div class="line"><div><h2>${name}</h2><b><mark>${day}</mark></b></div>
+ <span class="plan-time">${icon('time')}${mins} 分钟</span></div>
+ ${source?small((s===0?'最近更新 · ':'')+'健身房 · 来源　'+source):''}
+ <figure class="plan-cover"><img src="${gif}" alt="${title}" decoding="async">
+ <figcaption><span>${label}</span><b>${title}</b>${example?'<a href="media/examples/index.html#'+example+'">动作依据</a>':''}</figcaption></figure>
+ ${sessions[key]?'':small('仅收录了训练部位和时长，尚未核实原方案是否包含此动作。')}</div>`;
  if(!sessions[key]){
-  return intro+heading('同系列方案')+'<div class="paper">'+partList(s)+'</div><p class="fine">本项只收录了训练部位和时长。以下方案可查看完整动作表。</p><div class="stack">'+
-   [0,2].map(s=>btn('detail:'+s+'-'+Math.min(i,2),series[s][0]+' · '+series[s][3][Math.min(i,2)][0]+icon('next'),'paper row inset')).join('')+'</div>';
+  return intro+heading('同系列方案')+'<div class="paper">'+partList(s)+'</div><p class="fine">以下方案可查看完整动作表。</p><div class="stack">'+
+   [0,2].map(other=>{
+    const k=other+'-'+Math.min(i,2),plan=groupKey(k);
+    return btn('detail:'+k,coverThumb(k)+'<span>'+plan.name+' · '+plan.day+'</span>'+icon('next'),'paper row inset');
+   }).join('')+'</div>';
  }
  return intro+heading('训练内容')+[0,1].map(g=>{
   const ids=dataFor(key,g);
@@ -201,34 +237,41 @@ function bottom(action,label,off=false){
  return `<div class="bottom"><button class="primary" data-act="${action}" ${off?'disabled':''}>${label}</button></div>`;
 }
 function moveImage(id,compact=false){
- return `<img class="${compact?'move-thumb':'move-still'}" src="${movementMedia[id].thumbnail}" alt="${compact?'':moves[id].name}" loading="lazy" decoding="async">`;
+ const {gif,thumbnail}=movementMedia[id];
+ return `<img class="${compact?'move-thumb':'move-still'}" src="${gif||thumbnail}" alt="${compact?'':moves[id].name}" loading="lazy" decoding="async">`;
 }
 function preview(id){
- const controls=movementMedia[id].mp4?
-  '<div class="move-formats">'+btn('watch:'+id+':mp4',icon('play')+'播放视频 · 5 秒')+btn('watch:'+id+':gif','查看 GIF')+'</div>':'';
+ const {gif,mp4}=movementMedia[id];
+ const controls=gif&&mp4?`<div class="move-formats">
+  <button type="button" data-act="watch:${id}:gif" aria-pressed="true">GIF 动图</button>
+  <button type="button" data-act="watch:${id}:mp4" aria-pressed="false">${icon('play')}MP4 视频 · 5 秒</button>
+ </div>`:'';
  return `<div class="move-preview" data-move="${id}">${moveImage(id)}${controls}</div>`;
 }
 function watch(box,id,format){
- const {mp4,gif,thumbnail}=movementMedia[id];
- const label=moves[id].name;
- box.firstElementChild.outerHTML=format==='gif'?
-  `<img class="move-still" src="${gif}" alt="${label}动图">`:
-  `<video class="move-still" controls autoplay muted playsinline loop poster="${thumbnail}" src="${mp4}" aria-label="${label}视频"></video>`;
+ const video=box.querySelector('video'),showVideo=format==='mp4';
+ if(!!video===showVideo)return;
+ // Keep the GIF element in place so switching formats reuses the same image.
+ const image=box.firstElementChild;
+ image.style.display=showVideo?'none':'';
+ if(showVideo){
+  image.insertAdjacentHTML('afterend',`<video class="move-still" controls autoplay muted playsinline loop src="${movementMedia[id].mp4}" aria-label="${moves[id].name}视频"></video>`);
+ }else video.remove();
  for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.act==='watch:'+id+':'+format));
 }
-// A collapsed movement or entire group should stop looping immediately.
+// Closing an exercise or group releases only active videos.
 screenEl.addEventListener('toggle',e=>{
  if(e.target.open||!e.target.matches('details'))return;
- for(const b of e.target.querySelectorAll('.move-formats [aria-pressed="true"]')){
-  const box=b.closest('.move-preview');
-  box.outerHTML=preview(box.dataset.move);
+ for(const video of e.target.querySelectorAll('.move-preview video')){
+  const box=video.closest('.move-preview');
+  watch(box,box.dataset.move,'gif');
  }
 },true);
 function moveLine(id){
  const {name,sets,reps}=moves[id];
  const note=notes[name],star=state.stars.includes(id);
  return `<details class="movement" ${openMove===id?'open':''}>
- <summary>${moveImage(id,true)}<span><b>${name}</b>${small(sets+' 组 · '+reps+(movementMedia[id].mp4?' · 视频':''))}</span>${icon('next')}</summary>
+ <summary>${moveImage(id,true)}<span><b>${name}</b>${small(sets+' 组 · '+reps+(movementMedia[id].gif?' · 动图':''))}</span>${icon('next')}</summary>
  <div class="move-content">
  <div class="poster">${btn('star:'+id,icon('fav'),'star '+(star?'lit':''),star?'取消收藏':'收藏动作')}${preview(id)}</div>
  ${note?'<h3>动作要点</h3>'+note[0].map(t=>'<p>'+t+'</p>').join('')+btn('note:'+id,'知识卡 · 1 张'+icon('next'),'knowledge'):

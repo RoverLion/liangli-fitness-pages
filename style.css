@@ -58,6 +58,11 @@ section+section,.tiles+.heading,.topcard+.heading{margin-top:25px}
 .feature{position:relative;min-height:210px;padding:24px 8px 20px;background:#fffefa;justify-content:space-evenly;gap:2px;overflow:hidden}
 .feature:nth-child(2),.duration{display:none}
 .feature .art{width:43%;max-width:182px}
+.cover-thumb{display:flex;flex-direction:column;align-items:center;flex:none;width:clamp(64px,19vw,92px);border-radius:10px;overflow:hidden;background:#fbf8f3}
+.cover-thumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+.cover-thumb em{background:#f7ecdf;color:var(--deep);font-size:.68rem;font-style:normal;line-height:1.65;text-align:center;width:100%}
+.feature .cover-thumb{width:44%;max-width:235px;border-radius:13px}
+.feature .cover-thumb img{aspect-ratio:4/3}
 .card-copy{flex:1;display:flex;flex-direction:column;align-items:center;gap:9px}
 .card-copy b{font-size:clamp(1rem,4.8vw,1.35rem);letter-spacing:-.04em;white-space:nowrap}
 .card-copy strong{font-size:clamp(.85rem,3.9vw,1.09rem);margin-bottom:10px}
@@ -77,6 +82,7 @@ section+section,.tiles+.heading,.topcard+.heading{margin-top:25px}
 .tile b{font-size:.98rem}
 .tile small{font-size:.78rem;margin:0}
 .tile .art{width:36%;max-width:72px}
+.tile .cover-thumb{width:42%;max-width:108px}
 .stack{display:grid;gap:8px}
 .stack .paper{padding:8px 9px}
 .row{gap:12px;text-align:left}
@@ -93,12 +99,20 @@ button.row{width:100%}
 .part-list .row{padding:7px 10px;background:#f9f5f0;border-radius:9px;font-size:.9rem}
 .part-list b{font-weight:500}
 .inset,.topcard{padding:18px}
-.topcard .art{width:30%;max-width:130px}
+.topcard .cover-thumb{width:30%;max-width:142px}
 .topcard h2{font-size:1.19rem;margin-bottom:6px}
+.plan-intro{padding:clamp(12px,3.5vw,20px)}
+.plan-intro .line{gap:8px;flex-wrap:wrap}
+.plan-intro .plan-time{display:flex;align-items:center;gap:5px;color:var(--deep);font-size:.88rem;white-space:nowrap}
+.plan-intro small{margin-top:8px}
+.plan-cover{margin:14px 0 0}
+.plan-cover img{display:block;width:100%;aspect-ratio:16/9;max-height:306px;object-fit:contain;background:#fbf8f3;border-radius:12px}
+.plan-cover figcaption{display:flex;align-items:center;gap:7px 10px;flex-wrap:wrap;margin-top:12px;font-size:.95rem}
+.plan-cover figcaption span{padding:3px 8px;background:var(--alt);color:var(--deep);border-radius:6px;font-size:.77rem}
+.plan-cover a{margin-left:auto;color:var(--deep);font-size:.83rem;text-underline-offset:3px}
 .brown,.topcard .brown{color:var(--brand);margin-top:10px}
 .special-view .part-list{padding:14px}
 .special-view .part-list .row{padding:10px 15px;background:#f3eae0}
-.special-view .row .art+.next{margin-left:0}
 .special-view .part-list b{font-weight:700;font-size:1rem}
 .profile-view,.split-view,.detail-view,.special-view,.favorites-view,.template-view,.run-view,.finish-view{padding-top:10px}
 .profile-view .row{padding:22px 20px;gap:20px;margin-bottom:14px}
@@ -232,8 +246,7 @@ html:has(dialog[open]){overflow:hidden}
  .stack .paper{padding:12px 18px}
  .stack .row{gap:17px}
  .stack .row b{font-size:1.06rem}
- .stack .row .art{width:60px}
- .topcard{padding:15px 30px}
+ .special-view .topcard{padding:15px 30px}
  .part-list .row{padding:12px 20px}
  .llr-root .llr-title{font-size:1.45rem}
  .feature,.tile,.template-link,.paper.menu,.row.pick{transition:box-shadow .18s,transform .18s}

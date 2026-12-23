@@ -43,6 +43,7 @@ svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-wi
 h1{font-size:clamp(1.7rem,3.5vw,2.4rem);line-height:1.25;letter-spacing:.02em}
 .desc{color:var(--muted);margin-top:9px;font-size:.925rem}
 .desc strong{color:var(--accent);font-weight:650}
+.examples-link{display:inline-block;margin-top:8px;font-size:.9rem;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 .search{height:45px;gap:10px;border:1px solid #dfd3c5;background:#fff;border-radius:13px;color:var(--muted);width:min(340px,40%);padding:0 14px}
 .search input{background:transparent;min-width:0;border:0;flex:1;width:100%;color:var(--ink);outline:none}
 .search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #ab652113}
@@ -146,7 +147,9 @@ dd{font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums}
   </header>
   <main>
     <div class="intro between">
-      <div><h1>动作素材库</h1><p class="desc" id="summary">浏览动作视频、动图与训练插画</p></div>
+      <div><h1>动作素材库</h1><p class="desc" id="summary">浏览动作视频、动图与训练插画</p>
+        <a class="examples-link" href="examples/index.html">另看 8 张自制示例与动作依据 →</a>
+      </div>
       <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="query" type="search" aria-label="搜索素材" autocomplete="off" placeholder="搜索动作名称、分类或格式"></label>
     </div>
     <div class="bar between">
@@ -171,8 +174,8 @@ dd{font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums}
   <div id="stage" class="stage"></div>
   <div class="strip between">
     <div class="toggle" role="group" aria-label="预览版本" id="versions">
-      <button id="raw" aria-pressed="true">MP4 原件</button>
-      <button id="gif" aria-pressed="false">GIF 转换件</button>
+      <button id="gif" aria-pressed="true">GIF 转换件</button>
+      <button id="raw" aria-pressed="false">MP4 原件</button>
     </div>
     <span id="originalLabel"></span>
     <div class="pager flex">
@@ -182,10 +185,10 @@ dd{font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums}
     </div>
   </div>
   <div class="bottom between">
-    <dl id="spec" aria-label="原件参数"></dl>
+    <dl id="spec" aria-label="预览参数"></dl>
     <div class="actions">
-      <a id="saveRaw" class="btn primary" download><svg aria-hidden="true"><use href="#i-save"/></svg>下载原件</a>
       <a id="saveGif" class="btn" download><svg aria-hidden="true"><use href="#i-save"/></svg>下载 GIF 转换件</a>
+      <a id="saveRaw" class="btn primary" download><svg aria-hidden="true"><use href="#i-save"/></svg>下载原件</a>
     </div>
   </div>
 </dialog>
@@ -206,6 +209,8 @@ dd{font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums}
   const size = n => n >= 1048576 ? (n / 1048576).toFixed(2)+' MB' : n >= 1024 ? (n / 1024).toFixed(1)+' KB' : n+' B';
   const seconds = n => Number(n).toFixed(1).replace(/\.0$/, '') + ' 秒';
   const dim = a => a.width && a.height ? a.width + ' × ' + a.height : '';
+  // The seven GIFs share the same conversion settings and retain the clip duration.
+  const gifSpec = {width:640, height:360, frames:100};
   const clean = t => String(t).normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,'');
   function local(path){
     const parts = String(path || '').replace(/\\/g,'/').split('/');
@@ -252,22 +257,23 @@ dd{font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums}
     item.type = 'button';
     item.setAttribute('aria-haspopup','dialog');
     const preview = el('span','preview');
-    if(v && !a.poster) preview.append(el('span','fallback','打开视频'));
-    else attachImage(preview, v ? a.poster : a.path, true);
+    const source = a.gif || (v ? a.poster : a.path);
+    if(source) attachImage(preview, source, true);
+    else preview.append(el('span','fallback','打开视频'));
     if(v) {
       const badge = el('span','badge');
       badge.innerHTML = '<svg aria-hidden="true"><use href="#i-play"/></svg>';
       badge.append(a.duration != null ? seconds(a.duration) : format(a));
       preview.append(badge);
-      if(a.gif) preview.append(el('span','timing','含 GIF'));
+      if(a.gif) preview.append(el('span','timing','循环 GIF'));
     }
     const caption = el('span','caption');
     const meta = el('span','meta');
-    [a.group,format(a),dim(a)].filter(Boolean).forEach(t=>meta.append(el('span','',t)));
+    [a.group,a.gif ? 'MP4 原件' : format(a),dim(a)].filter(Boolean).forEach(t=>meta.append(el('span','',t)));
     caption.append(el('span','title',a.title),meta);
     item.append(preview,caption);
     item.onclick = () => {
-      index = i; asGif = false; lastCard = item;
+      index = i; asGif = !!a.gif; lastCard = item;
       dialog.showModal(); renderViewer(); $('close').focus({preventScroll:true});
     };
     return item;
@@ -281,7 +287,7 @@ dd{font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums}
     $('blank').hidden = matches.length !== 0;
     $('reset').hidden = !all.length;
     $('message').textContent = all.length ? '没有找到匹配的素材，试试更短的动作名称。' : '素材目录未加载，请刷新页面重试。';
-    $('status').textContent = '显示 ' + matches.length + ' 项' + (kind === 'image' ? ' · 点击图片放大查看' : ' · 点击预览，视频支持循环播放');
+    $('status').textContent = '显示 ' + matches.length + ' 项' + (matches.some(a => a.gif) ? ' · GIF 自动循环，点击可切换至 MP4' : ' · 点击放大查看');
   }
   function clearStage(){
     const video = stage.querySelector('video');
@@ -305,14 +311,17 @@ dd{font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums}
     $('raw').setAttribute('aria-pressed', String(!asGif));
     $('gif').setAttribute('aria-pressed', String(asGif));
     $('saveRaw').href = local(a.path);
+    $('saveRaw').classList.toggle('primary', !asGif);
+    $('saveGif').classList.toggle('primary', asGif);
     $('saveGif').hidden = !a.gif;
     if(a.gif) $('saveGif').href = local(a.gif);
     else $('saveGif').removeAttribute('href');
     const spec = $('spec');
     spec.replaceChildren();
+    const current = asGif ? gifSpec : a;
     for(const [title,desc] of [
-      ['原件尺寸',dim(a)],['原件大小',a.size == null ? '' : size(a.size)],
-      ['原件时长',a.duration ? seconds(a.duration) : ''],['原件帧数',a.frames > 1 ? a.frames : '']
+      ['尺寸',dim(current)],['大小',current.size == null ? '' : size(current.size)],
+      ['时长',a.duration ? seconds(a.duration) : ''],['帧数',current.frames > 1 ? current.frames : '']
     ]) {
       if(!desc) continue;
       const pair = el('div');
@@ -333,7 +342,7 @@ dd{font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums}
   function step(n) {
     if(matches.length < 2) return;
     index = (index+n+matches.length)%matches.length;
-    if(!matches[index].gif) asGif = false;
+    asGif = !!matches[index].gif;
     renderViewer();
   }
   $('query').oninput = draw;
