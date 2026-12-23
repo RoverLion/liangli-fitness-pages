@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>动作素材库 · 量力健身静态演示</title>
+<meta name="description" content="查看量力健身非官方演示的动作视频、循环动图、训练插画与知识卡。">
+<link rel="icon" href="原件/小程序图标/88-量力健身.png">
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fcf9f4;--ink:#32251d;--muted:#76695d;--line:#e9dfd4;--accent:#974a20;--soft:#f6ebdd;--white:#fffefa;--pad:clamp(16px,4.6vw,68px);font-family:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);font-size:16px;line-height:1.55;text-rendering:optimizeLegibility}
+body,h1,h2,p,dl,dd{margin:0}
+button,a,input,select{font:inherit;color:inherit}
+button,a,select{cursor:pointer;touch-action:manipulation}
+button{background:none;border:0;padding:0}
+a{text-decoration:none}
+button,a{transition:background-color .18s,color .18s,border-color .18s}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #c37a48;outline-offset:3px}
+[hidden]{display:none!important}
+svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.between,.flex,.btn,.icon,.toggle,.filters,.search,.type,.actions{display:flex;align-items:center}
+.between{justify-content:space-between;gap:14px}
+.flex{gap:11px}
+.wrap{margin:auto;padding-inline:var(--pad);max-width:1580px}
+.mast{padding-top:25px;padding-bottom:23px;border-bottom:1px solid var(--line)}
+.brand{font-size:1.16rem;font-weight:750;letter-spacing:.05em}
+.brand-mark{width:40px;height:40px;border-radius:50%}
+.brand small{font-size:.8rem;color:var(--muted);font-weight:500;letter-spacing:0}
+.mast,.downloads{flex-wrap:wrap}
+.downloads{gap:7px}
+.btn,.icon{justify-content:center;gap:7px;min-height:42px;border-radius:11px}
+.btn{font-size:.91rem;font-weight:600;padding:8px 15px;border:1px solid var(--line);background:var(--white);white-space:nowrap}
+.btn svg{width:17px;height:17px}
+.icon{width:42px;flex:none}
+.btn:hover,.icon:hover:not(:disabled){background:var(--soft);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#743513}
+.intro{padding:32px 0 22px;align-items:flex-end}
+h1{font-size:clamp(1.7rem,3.5vw,2.4rem);line-height:1.25;letter-spacing:.02em}
+.desc{color:var(--muted);margin-top:9px;font-size:.925rem}
+.desc strong{color:var(--accent);font-weight:650}
+.search{height:45px;gap:10px;border:1px solid #dfd3c5;background:#fff;border-radius:13px;color:var(--muted);width:min(340px,40%);padding:0 14px}
+.search input{background:transparent;min-width:0;border:0;flex:1;width:100%;color:var(--ink);outline:none}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #ab652113}
+.search input::placeholder{color:#8c8074}
+.bar{padding:11px 0 15px;position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.filters{gap:6px}
+.filters button,.toggle button{min-height:40px;padding:7px 16px;color:#6b5849;border-radius:11px;font-size:.93rem;white-space:nowrap}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff}
+.filters button:hover:not([aria-pressed=true]){background:#efe4d7}
+.filters small{margin-left:7px;opacity:.85;font-size:.83rem;font-variant-numeric:tabular-nums}
+.type{position:relative}
+.type select{appearance:none;-webkit-appearance:none;background:#fffefa;border:1px solid var(--line);border-radius:11px;min-height:40px;padding:6px 35px 6px 14px;font-size:.9rem}
+.type svg{position:absolute;right:11px;width:16px;height:16px;pointer-events:none}
+#status{font-size:.86rem;color:var(--muted);padding:17px 1px 15px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,247px),1fr));gap:24px 19px;padding-bottom:34px}
+.card{background:#fff;border-radius:16px;border:1px solid #ece4da;overflow:hidden;text-align:left;min-width:0;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s,border-color .2s}
+.card:hover{border-color:#d8b698;box-shadow:0 7px 24px #6939160d;transform:translateY(-2px)}
+.preview{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:16/10;background:#f4efe8;isolation:isolate;overflow:hidden;border-bottom:1px solid #f4eee6}
+.preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.card:not(.video) img{padding:9px}
+.badge,.timing{display:flex;align-items:center;justify-content:center;position:absolute;gap:5px;bottom:10px;left:10px;background:#302216d9;color:white;line-height:1;border-radius:7px;padding:6px 8px;font-size:.76rem;letter-spacing:.015em;backdrop-filter:blur(5px);font-variant-numeric:tabular-nums}
+.badge svg{width:12px;height:12px;fill:currentColor}
+.timing{right:10px;left:auto;background:#fffbf2ed;color:var(--accent);font-weight:700}
+.caption{padding:14px 15px 15px;display:flex;flex-direction:column;gap:5px;flex:1;width:100%}
+.title{font-weight:650;font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
+.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:.79rem;margin-top:auto;font-variant-numeric:tabular-nums}
+.meta span+span:before{content:"·";margin-right:6px;color:#997f68}
+.fallback{color:var(--muted);font-size:.88rem}
+.blank{text-align:center;padding:64px 12px 104px}
+.blank p{color:var(--muted);margin-bottom:18px}
+.blank button{margin:auto}
+footer{border-top:1px solid var(--line);padding:19px 0 36px;font-size:.86rem;color:var(--muted)}
+footer button{color:var(--accent);white-space:nowrap}
+body:has(dialog[open]){overflow:hidden}
+dialog{border:0;width:min(1000px,calc(100% - 36px));max-width:none;max-height:94vh;max-height:94dvh;margin:auto;border-radius:22px;background:var(--white);color:var(--ink);padding:0;box-shadow:0 28px 120px #190c024d;overscroll-behavior:contain}
+dialog::backdrop{background:#21170fba;backdrop-filter:blur(4px)}
+.top{padding:15px 20px 14px 25px;border-bottom:1px solid var(--line)}
+.top h2{font-size:1.19rem;line-height:1.4;overflow-wrap:anywhere}
+.top p{font-size:.82rem;color:var(--muted);margin-top:3px}
+.stage{min-height:200px;height:clamp(235px,53vh,590px);height:clamp(235px,53dvh,590px);display:grid;place-items:center;background:#f2ede6}
+.stage img,.stage video{display:block;min-width:0;min-height:0;width:100%;height:100%;object-fit:contain;grid-area:1 / 1}
+.stage video{background:#29241f}
+.stage .fallback{grid-area:1 / 1}
+.strip{padding:12px 23px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.toggle{gap:3px;padding:4px;background:#f1ebe3;border-radius:12px}
+.toggle button{font-size:.88rem;padding:6px 13px;min-height:34px}
+.toggle button[aria-pressed=true]{background:#fff;color:var(--accent);box-shadow:0 1px 3px #482a1817;font-weight:650;border-radius:9px}
+.pager{gap:4px;margin-left:auto}
+.pager span{font-size:.88rem;color:var(--muted);min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.bottom{padding:18px 24px 21px;align-items:center;flex-wrap:wrap}
+dl{display:flex;align-items:flex-start;gap:12px clamp(15px,2vw,35px);flex-wrap:wrap}
+dt{font-size:.78rem;color:var(--muted);margin-bottom:2px}
+dd{font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums}
+.actions{gap:9px;flex-wrap:wrap}
+#originalLabel{font-size:.85rem;color:var(--muted)}
+@media(max-width:760px){
+ .mast .downloads{width:100%}.mast .downloads .btn{flex:1}
+ .intro{display:block;padding:23px 0 8px}.search{width:100%;margin-top:16px}.mast{padding:16px 0}
+ .bar{gap:9px;padding-bottom:12px}.filters{gap:3px}.filters button{padding:7px 11px}
+ #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+ .card{border-radius:13px}.caption{padding:11px 11px 13px}.title{font-size:.94rem}.meta{gap:4px;font-size:.75rem}.meta span+span:before{margin-right:4px}
+ .badge,.timing{bottom:7px;left:7px;font-size:.72rem;padding:5px 6px}.timing{right:7px;left:auto}
+ dialog{width:calc(100% - 16px);border-radius:18px;max-height:96dvh}
+ .stage{height:clamp(210px,41dvh,470px)}.top,.strip,.bottom{padding:13px 14px}
+ .top h2{font-size:1rem}.strip{gap:7px;padding-block:8px}.toggle button{padding-inline:10px;font-size:.81rem}
+ .icon{width:36px}.pager span{min-width:48px;font-size:.8rem}
+ .actions{width:100%}.actions .btn{flex:1;padding:9px 7px;font-size:.86rem}
+ .bottom{gap:17px;padding-bottom:max(17px,env(safe-area-inset-bottom))}dl{gap:9px 17px}
+ .brand{font-size:1.05rem}.brand-mark{width:36px;height:36px}.mast .btn{font-size:.83rem;min-height:38px;padding:7px 11px}
+}
+@media(max-width:480px){
+ .mast .btn{padding-inline:8px;font-size:.79rem}
+ .downloads svg{display:none}
+ .brand{gap:7px}
+ .bar{gap:7px}.type select{font-size:.82rem;max-width:120px;padding:5px 26px 5px 9px}.type svg{right:6px}
+ .filters button{font-size:.86rem;padding:6px 9px}.filters small{font-size:.76rem;margin-left:4px}
+ .desc{font-size:.85rem}.preview{aspect-ratio:4/3}.top{gap:5px}
+}
+@media(max-width:380px){.filters small{display:none}.card:not(.video) img{padding:5px}.meta span:last-child{display:none}.toggle button{padding:5px 7px}.pager .icon{width:31px}.strip{padding-inline:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></symbol>
+</svg>
+<div class="wrap">
+  <header class="mast between">
+    <a class="brand flex" href="../index.html"><svg aria-hidden="true"><use href="#i-left"/></svg><img class="brand-mark" src="原件/小程序图标/88-量力健身.png" alt="">量力健身<small>返回训练页</small></a>
+    <div class="downloads flex">
+      <a class="btn" href="动作对照.csv" download="动作对照.csv"><svg aria-hidden="true"><use href="#i-save"/></svg>动作对照表</a>
+      <a class="btn" href="manifest.csv" download="manifest.csv"><svg aria-hidden="true"><use href="#i-save"/></svg>素材清单</a>
+      <a class="btn primary" href="liangli-gifs.zip" download><svg aria-hidden="true"><use href="#i-save"/></svg>下载 7 张 GIF</a>
+    </div>
+  </header>
+  <main>
+    <div class="intro between">
+      <div><h1>动作素材库</h1><p class="desc" id="summary">浏览动作视频、动图与训练插画</p></div>
+      <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="query" type="search" aria-label="搜索素材" autocomplete="off" placeholder="搜索动作名称、分类或格式"></label>
+    </div>
+    <div class="bar between">
+      <div class="filters" role="group" aria-label="媒体类型">
+        <button data-kind="all" aria-pressed="true">全部<small></small></button>
+        <button data-kind="video" aria-pressed="false">视频<small></small></button>
+        <button data-kind="image" aria-pressed="false">图片<small></small></button>
+      </div>
+      <label class="type"><select id="group" aria-label="素材分类"><option value="">全部分类</option></select><svg aria-hidden="true"><use href="#i-down"/></svg></label>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="grid" aria-label="素材列表"></section>
+    <div class="blank" id="blank" hidden><p id="message"></p><button class="btn" id="reset">重置筛选</button></div>
+  </main>
+  <footer class="between"><span>量力健身非官方演示 · 仅收录部分素材。动作名根据页面文字和画面人工匹配，GIF 由视频转换。</span><button id="up">回到顶部</button></footer>
+</div>
+<dialog id="viewer" aria-labelledby="viewTitle" aria-describedby="viewGroup">
+  <div class="top between">
+    <div aria-live="polite"><h2 id="viewTitle"></h2><p id="viewGroup"></p></div>
+    <button class="icon" id="close" aria-label="关闭预览" title="关闭预览（Esc）" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div id="stage" class="stage"></div>
+  <div class="strip between">
+    <div class="toggle" role="group" aria-label="预览版本" id="versions">
+      <button id="raw" aria-pressed="true">MP4 原件</button>
+      <button id="gif" aria-pressed="false">GIF 转换件</button>
+    </div>
+    <span id="originalLabel"></span>
+    <div class="pager flex">
+      <button class="icon" id="prev" title="上一个（←）" aria-label="上一个"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+      <span id="position"></span>
+      <button class="icon" id="next" title="下一个（→）" aria-label="下一个"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+    </div>
+  </div>
+  <div class="bottom between">
+    <dl id="spec" aria-label="原件参数"></dl>
+    <div class="actions">
+      <a id="saveRaw" class="btn primary" download><svg aria-hidden="true"><use href="#i-save"/></svg>下载原件</a>
+      <a id="saveGif" class="btn" download><svg aria-hidden="true"><use href="#i-save"/></svg>下载 GIF 转换件</a>
+    </div>
+  </div>
+</dialog>
+<noscript>请开启 JavaScript 预览素材，也可以直接下载动图和清单。</noscript>
+<script src="catalog.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const list = typeof assets !== 'undefined' && Array.isArray(assets) ? assets : [];
+  const format = a => String(a.format || '').toUpperCase();
+  const isVideo = a => format(a) === 'MP4' || a.group === '动作视频';
+  const videoCount = list.filter(isVideo).length;
+  const copyCount = list.filter(a => a.gif).length;
+  const all = list.slice().sort((a,b) => Number(isVideo(b)) - Number(isVideo(a)));
+  const buttons = Array.from(document.querySelectorAll('[data-kind]'));
+  const dialog = $('viewer'), stage = $('stage');
+  const size = n => n >= 1048576 ? (n / 1048576).toFixed(2)+' MB' : n >= 1024 ? (n / 1024).toFixed(1)+' KB' : n+' B';
+  const seconds = n => Number(n).toFixed(1).replace(/\.0$/, '') + ' 秒';
+  const dim = a => a.width && a.height ? a.width + ' × ' + a.height : '';
+  const clean = t => String(t).normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,'');
+  function local(path){
+    const parts = String(path || '').replace(/\\/g,'/').split('/');
+    if(parts.some(p => !p || p === '..' || p === '.' || p.includes(':'))) return '';
+    return './' + parts.map(encodeURIComponent).join('/');
+  }
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if(cls) node.className = cls;
+    if(text != null) node.textContent = text;
+    return node;
+  }
+  function attachImage(parent, path, lazy) {
+    const img = el('img');
+    img.alt = lazy ? '' : $('viewTitle').textContent;
+    if(lazy) img.loading = 'lazy';
+    img.decoding = 'async';
+    img.onerror = () => img.replaceWith(el('span','fallback',lazy ? '暂无预览' : '未找到图片，请检查本地文件。'));
+    img.src = local(path);
+    parent.append(img);
+  }
+  let kind = 'all', matches = [], index = 0, asGif = false, lastCard = null;
+  $('summary').replaceChildren(el('strong','',all.length + ' 份原件'), '　·　' + videoCount + ' 个视频　·　' + (all.length-videoCount) + ' 张图片');
+  if(copyCount) $('summary').append(el('span','', '　另附 ' + copyCount + ' 份 GIF 转换件'));
+  function selectKind(value){
+    kind = value;
+    buttons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.kind === kind)));
+    $('group').replaceChildren(new Option('全部分类', ''));
+    const groups = new Set(all.filter(inKind).map(a => a.group));
+    for(const label of groups) $('group').add(new Option(label, label));
+    $('group').disabled = groups.size < 2;
+    draw();
+  }
+  function inKind(a) {
+    return kind === 'all' || (kind === 'video' ? isVideo(a) : !isVideo(a));
+  }
+  buttons.forEach((btn,i) => {
+    btn.querySelector('small').textContent = [all.length, videoCount, all.length - videoCount][i];
+    btn.onclick = () => selectKind(btn.dataset.kind);
+  });
+  function card(a,i){
+    const v = isVideo(a);
+    const item = el('button', 'card' + (v ? ' video' : ''));
+    item.type = 'button';
+    item.setAttribute('aria-haspopup','dialog');
+    const preview = el('span','preview');
+    if(v && !a.poster) preview.append(el('span','fallback','打开视频'));
+    else attachImage(preview, v ? a.poster : a.path, true);
+    if(v) {
+      const badge = el('span','badge');
+      badge.innerHTML = '<svg aria-hidden="true"><use href="#i-play"/></svg>';
+      badge.append(a.duration != null ? seconds(a.duration) : format(a));
+      preview.append(badge);
+      if(a.gif) preview.append(el('span','timing','含 GIF'));
+    }
+    const caption = el('span','caption');
+    const meta = el('span','meta');
+    [a.group,format(a),dim(a)].filter(Boolean).forEach(t=>meta.append(el('span','',t)));
+    caption.append(el('span','title',a.title),meta);
+    item.append(preview,caption);
+    item.onclick = () => {
+      index = i; asGif = false; lastCard = item;
+      dialog.showModal(); renderViewer(); $('close').focus({preventScroll:true});
+    };
+    return item;
+  }
+  function draw(){
+    const query = clean($('query').value);
+    const group = $('group').value;
+    matches = all.filter(a => inKind(a) && (!group || a.group === group) &&
+      clean([a.title,a.group,format(a),a.gif ? 'GIF' : ''].join(' ')).includes(query));
+    $('grid').replaceChildren(...matches.map(card));
+    $('blank').hidden = matches.length !== 0;
+    $('reset').hidden = !all.length;
+    $('message').textContent = all.length ? '没有找到匹配的素材，试试更短的动作名称。' : '素材目录未加载，请刷新页面重试。';
+    $('status').textContent = '显示 ' + matches.length + ' 项' + (kind === 'image' ? ' · 点击图片放大查看' : ' · 点击预览，视频支持循环播放');
+  }
+  function clearStage(){
+    const video = stage.querySelector('video');
+    if(video) {
+      video.onerror = null;
+      video.pause(); video.removeAttribute('src'); video.load();
+    }
+    stage.replaceChildren();
+  }
+  function renderViewer(){
+    const a = matches[index];
+    if(!a) return;
+    clearStage();
+    $('viewTitle').textContent = a.title;
+    $('viewGroup').textContent = a.group + ' · ' + (asGif ? 'GIF 转换件' : format(a)+' 原件');
+    $('position').textContent = (index+1)+' / '+matches.length;
+    $('prev').disabled = $('next').disabled = matches.length < 2;
+    $('versions').hidden = !a.gif;
+    $('originalLabel').hidden = !!a.gif;
+    $('originalLabel').textContent = format(a)+' 原件';
+    $('raw').setAttribute('aria-pressed', String(!asGif));
+    $('gif').setAttribute('aria-pressed', String(asGif));
+    $('saveRaw').href = local(a.path);
+    $('saveGif').hidden = !a.gif;
+    if(a.gif) $('saveGif').href = local(a.gif);
+    else $('saveGif').removeAttribute('href');
+    const spec = $('spec');
+    spec.replaceChildren();
+    for(const [title,desc] of [
+      ['原件尺寸',dim(a)],['原件大小',a.size == null ? '' : size(a.size)],
+      ['原件时长',a.duration ? seconds(a.duration) : ''],['原件帧数',a.frames > 1 ? a.frames : '']
+    ]) {
+      if(!desc) continue;
+      const pair = el('div');
+      pair.append(el('dt','',title),el('dd','',desc)); spec.append(pair);
+    }
+    if(!asGif && isVideo(a)) {
+      const video = el('video');
+      video.controls = video.loop = video.muted = video.playsInline = video.autoplay = true;
+      if(a.poster) video.poster = local(a.poster);
+      video.setAttribute('aria-label', a.title);
+      video.onerror = () => video.replaceWith(el('span','fallback',a.gif ? '视频无法播放，请切换到 GIF 转换件。' : '视频无法播放，请检查本地文件。'));
+      video.src = local(a.path);
+      stage.append(video);
+      video.play().catch(() => {});
+    } else attachImage(stage,asGif ? a.gif : a.path,false);
+    dialog.scrollTop = 0;
+  }
+  function step(n) {
+    if(matches.length < 2) return;
+    index = (index+n+matches.length)%matches.length;
+    if(!matches[index].gif) asGif = false;
+    renderViewer();
+  }
+  $('query').oninput = draw;
+  $('group').onchange = draw;
+  $('reset').onclick = () => { $('query').value = ''; selectKind('all'); $('query').focus(); };
+  $('up').onclick = () => window.scrollTo(0,0);
+  $('close').onclick = () => dialog.close();
+  $('prev').onclick = () => step(-1);
+  $('next').onclick = () => step(1);
+  $('raw').onclick = () => { if(asGif) { asGif = false; renderViewer(); } };
+  $('gif').onclick = () => { if(!asGif && matches[index].gif) { asGif = true; renderViewer(); } };
+  dialog.addEventListener('close', () => { clearStage(); lastCard?.focus({preventScroll:true}); });
+  dialog.addEventListener('click', e => {
+    if(e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  });
+  dialog.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){ e.preventDefault(); dialog.close(); return; }
+    if(e.altKey || e.metaKey || e.ctrlKey || e.target.tagName === 'VIDEO') return;
+    if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+      e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+  selectKind('all');
+})();
+</script>
+</body>
+</html>

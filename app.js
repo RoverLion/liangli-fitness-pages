@@ -14,6 +14,7 @@ const paths = {
  close:'M6 6l12 12M18 6 6 18',check:'m4 12 5 5L20 6',plus:'M5 12h14m-7-7v14',
  skip:'M5 12h14',time:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+ play:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM10 8l6 4-6 4Z',
  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6m0-10v.5'
 };
 const icon = key => `<svg class="ico ${key}" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
@@ -133,7 +134,7 @@ function training(){
  return `<section>${heading('训练计划',btn('split','调整安排'+icon('next'),'text-btn'))}
  <div class="paper plan"><div class="line"><span>${nDay(state.split)}</span><div class="tools">${btn('skip',icon('skip')+'跳过')}${btn('add',icon('plus')+'添加')}</div></div>
  <div class="days">${ds}</div></div></section>
- <section>${heading('跟练方案',btn('tab:discover','查看更多'+icon('next'),'text-btn'))}
+ <section>${heading('跟练方案','<div class="plan-tools"><a class="text-btn media-link" href="media/index.html">'+icon('play')+'动作素材库</a>'+btn('tab:discover','查看更多'+icon('next'),'text-btn')+'</div>')}
  <div class="features ${keys.length===1?'one':''}">${keys.map(planCard).join('')}
  ${keys.length===2?btn('swap',groupKey(keys[1]).name,'peek','切换到'+groupKey(keys[1]).name):''}
  ${!keys.length?btn('cardio',art('barbell')+'<span class="card-copy"><b>有氧训练</b><span class="primary">开始计时</span></span>','feature'):''}</div></section>
@@ -199,24 +200,46 @@ function detail(key){
 function bottom(action,label,off=false){
  return `<div class="bottom"><button class="primary" data-act="${action}" ${off?'disabled':''}>${label}</button></div>`;
 }
-function movePic(name){
- for (const [re,p] of [[/双杠/,'dip'],[/卧推|仰卧臂/,'bench'],[/划船/,'row'],[/下拉/,'pull'],[/腿|深蹲|髋|提踵|臀|蛙|亚蹲/,'squat'],[/绳索|下压/,'cable'],[/泡沫|俯卧|跪姿|足跪/,'homefit'],[/伸展|弹力带|放松|靠墙/,'stretch'],[/硬拉|俯身/,'girl']])if(re.test(name))return p;
- return 'curl';
+function moveImage(id,compact=false){
+ return `<img class="${compact?'move-thumb':'move-still'}" src="${movementMedia[id].thumbnail}" alt="${compact?'':moves[id].name}" loading="lazy" decoding="async">`;
 }
+function preview(id){
+ const controls=movementMedia[id].mp4?
+  '<div class="move-formats">'+btn('watch:'+id+':mp4',icon('play')+'播放视频 · 5 秒')+btn('watch:'+id+':gif','查看 GIF')+'</div>':'';
+ return `<div class="move-preview" data-move="${id}">${moveImage(id)}${controls}</div>`;
+}
+function watch(box,id,format){
+ const {mp4,gif,thumbnail}=movementMedia[id];
+ const label=moves[id].name;
+ box.firstElementChild.outerHTML=format==='gif'?
+  `<img class="move-still" src="${gif}" alt="${label}动图">`:
+  `<video class="move-still" controls autoplay muted playsinline loop poster="${thumbnail}" src="${mp4}" aria-label="${label}视频"></video>`;
+ for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.act==='watch:'+id+':'+format));
+}
+// A collapsed movement or entire group should stop looping immediately.
+screenEl.addEventListener('toggle',e=>{
+ if(e.target.open||!e.target.matches('details'))return;
+ for(const b of e.target.querySelectorAll('.move-formats [aria-pressed="true"]')){
+  const box=b.closest('.move-preview');
+  box.outerHTML=preview(box.dataset.move);
+ }
+},true);
 function moveLine(id){
  const {name,sets,reps}=moves[id];
- const pic=movePic(name),note=notes[name],star=state.stars.includes(id);
+ const note=notes[name],star=state.stars.includes(id);
  return `<details class="movement" ${openMove===id?'open':''}>
- <summary>${art(pic)}<span><b>${name}</b>${small(sets+' 组 · '+reps)}</span>${icon('next')}</summary>
+ <summary>${moveImage(id,true)}<span><b>${name}</b>${small(sets+' 组 · '+reps+(movementMedia[id].mp4?' · 视频':''))}</span>${icon('next')}</summary>
  <div class="move-content">
- <div class="poster">${btn('star:'+id,icon('fav'),'star '+(star?'lit':''),star?'取消收藏':'收藏动作')}${art(pic)}<small>${note?'动作插画':'分类插画'}</small></div>
+ <div class="poster">${btn('star:'+id,icon('fav'),'star '+(star?'lit':''),star?'取消收藏':'收藏动作')}${preview(id)}</div>
  ${note?'<h3>动作要点</h3>'+note[0].map(t=>'<p>'+t+'</p>').join('')+btn('note:'+id,'知识卡 · 1 张'+icon('next'),'knowledge'):
    '<p>'+name+'　'+sets+' 组 · '+reps+'</p>'}
  ${btn('quick:'+id,'＋ 加入我的'+today()+'模板','add-move')}</div></details>`;
 }
 function detailNote(id){
  const {name}=moves[id], [,title,text]=notes[name];
- sheet(sheetTop('知识卡')+'<h3>'+title+'</h3><div class="poster">'+art(movePic(name))+'</div><p>'+text+'</p>');
+ const card=movementMedia[id].card;
+ const picture=card?`<img class="note-card" src="${card}" alt="${title}">`:moveImage(id);
+ sheet(sheetTop('知识卡')+'<h3>'+title+'</h3><div class="poster">'+picture+'</div><p>'+text+'</p>');
 }
 function tabs(a,b,sel){
  return `<div class="tabs">${btn('mode:0',a,sel?'':'chosen')}${btn('mode:1',b,sel?'chosen':'')}</div>`;
@@ -240,7 +263,7 @@ function libraryResults(){
    result+='<h3 class="brown">'+(g?'正式训练':'热身激活')+'</h3>'+ids.map(id=>{
      const {name,sets,reps}=moves[id], has=(state.templates[route.key]||[]).includes(id);
      return `<button type="button" class="paper row pick" data-act="pick:${id}" aria-pressed="${selected.has(id)||has}" ${has?'disabled':''}>
-       ${art(movePic(name))}<span><b>${name}</b>${small(sets+' 组 × '+reps)}</span><i>${icon('check')}</i></button>`;
+       ${moveImage(id,true)}<span><b>${name}</b>${small(sets+' 组 × '+reps)}</span><i>${icon('check')}</i></button>`;
    }).join('')
  }
  return result||'<div class="paper empty">'+(libFilter?'未找到该动作':'暂无收藏动作')+'</div>';
@@ -270,10 +293,10 @@ function runner(){
  const move=moves[a.ids[a.index]];
  return `<div class="paper exercise">
  <div class="line"><b>${a.title}</b><span id="time">${timerText()}</span></div>
- ${art(move?movePic(move.name):'barbell')}
+ ${move?preview(move.id):art('barbell')}
  <h2>${move?move.name:'有氧训练'}</h2>
  ${move?`<p>第 ${a.count+1} / ${move.sets} 组　${move.reps}</p><progress value="${a.index+1}" max="${a.ids.length}"></progress>${small('动作 '+(a.index+1)+' / '+a.ids.length)}`:''}
- </div><p class="fine">页面交互演示 · 插画仅区分动作类别，不用于指导动作。完成后仅在本浏览器生成演示记录。</p>
+ </div><p class="fine">跟练演示 · ${move?'动作画面按名称人工匹配，仅供参考。':''}完成后仅在本浏览器生成演示记录。</p>
  ${move&&a.index<a.ids.length-1?btn('nextMove','下一个动作','light center'):''}
  ${bottom('complete',a.cardio||a.index===a.ids.length-1&&a.count===move.sets-1?'结束并记录':'完成本组')}`;
 }
@@ -343,6 +366,7 @@ document.addEventListener('click',e=>{
     '<p>这是根据微信小程序可见页面整理的非官方演示。跟练操作和印章进度仅在当前浏览器中模拟，不会同步到微信。</p><p>从训练页切换推日、拉日或蹲日，打开方案后点选动作，就能收藏或加入模板。发现页列有 34 个分项，其中两套三分化提供完整动作表。</p>'+
     btn('prefs','设置训练偏好','primary center'));
   case 'note':return detailNote(k);
+  case 'watch':return watch(b.closest('.move-preview'),k,opt);
   case 'star':{
     const liked=!state.stars.includes(k);
     state.stars=liked?[...state.stars,k]:state.stars.filter(id=>id!==k);
