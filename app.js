@@ -28,7 +28,7 @@ const defaults = {split:3,order:orders[3],prefs:{gender:'男',days:3,level:'完�
 const localKey='liangli.web.demo.1';
 let state=structuredClone(defaults);
 try {Object.assign(state,JSON.parse(localStorage.getItem(localKey)))}catch{}
-let route={page:'train'}, expanded=-1, openMove='', editing=false, selected=new Set(), libFilter='', favoritesOnly=false, swap=false, activeRun, toastTimer;
+let route={page:'train'}, expanded=-1, editing=false, selected=new Set(), libFilter='', favoritesOnly=false, swap=false, activeRun, toastTimer;
 const moves={};
 for(const [key,pair] of Object.entries(sessions)){
  pair.forEach((list,g)=>list.forEach(([name,sets,reps],i)=>{
@@ -66,18 +66,28 @@ function applySettings(changes){
  save();closeSheet();draw();toast('已更新本机的训练安排');
 }
 function resetView(){
- expanded=-1;openMove='';editing=false;selected.clear();libFilter='';favoritesOnly=false;swap=false;
+ expanded=-1;editing=false;selected.clear();libFilter='';favoritesOnly=false;swap=false;
+}
+function detailLink(){
+ const [page,key,moveId]=location.hash.slice(1).split('/');
+ if(page!=='detail'||!/^\d-\d$/.test(key)||!series[key[0]]?.[3][key[2]])return;
+ return validMove(moveId)&&moves[moveId].key===key?{page,key,moveId}:{page,key};
+}
+function showRoute(){
+ resetView();draw();
+ if(route.moveId&&route.y===undefined)document.getElementById('move-'+route.moveId)?.scrollIntoView();
+ else window.scrollTo(0,route.y||0);
 }
 function goto(page,key='',extra={}){
  closeSheet();
  history.replaceState({...route,y:window.scrollY},'');
  route={page,key,...extra};
- history.pushState(route,'','#'+page+(key?'/'+encodeURIComponent(key):''));
- resetView();draw();window.scrollTo(0,0);
+ history.pushState(route,'','#'+page+(key?'/'+encodeURIComponent(key):'')+(route.moveId?'/'+route.moveId:''));
+ showRoute();
 }
 function back(){history.back()}
 window.addEventListener('popstate',e=>{
- closeSheet();route=e.state||{page:'train'};resetView();draw();window.scrollTo(0,route.y||0);
+ closeSheet();route=e.state||detailLink()||{page:'train'};showRoute();
 });
 const subTitles={detail:'方案详情',journey:'训练旅程',stamps:'印章墙',split:'训练分化',favorites:'我的收藏',run:'跟练演示',finish:'完成训练'};
 const isMain=()=>Object.hasOwn(captions,route.page);
@@ -211,15 +221,14 @@ function splitPage(){
  return `<div class="paper inset">${small('当前分化')}${heading(nDay(state.split))}
  <div class="parts">${state.order.map(d=>'<b class="option">'+d+'</b>').join('')}</div></div>${btn('split','调整训练安排','primary center')}`;
 }
-function coverGuide(key,{title,move}){
+function movementGuide(title,move){
  const {focus,steps,check}=movementGuides[title];
- // Covers borrowed from another plan must not inherit that plan's sets or reps.
- const dose=move?.key===key
-   ?`<div class="guide-dose"><span>本动作组次</span><b>${move.sets} 组 ${move.reps.includes('/')?'·':'×'} ${move.reps}</b></div>`
+ const dose=move
+   ?`<div class="guide-dose"><span>本动作组次</span><b>${move.sets} 组 ${/^\d+(?:[–-]\d+)?\s*次(?:\/侧)?$/.test(move.reps)?'×':'·'} ${move.reps}</b></div>`
    :'';
  return `<section class="cover-guide" aria-label="${title}动作细节">
  <div class="guide-facts"><div><span>主要部位</span><b>${focus}</b></div>${dose}</div>
- <h3>动作要点</h3>
+ <h3>动作要点<span>补充说明</span></h3>
  <ol class="guide-steps">${steps.map(([phase,cue])=>`<li><b>${phase}</b><span>${cue}</span></li>`).join('')}</ol>
  <p class="guide-tip">${icon('info')}<b>自查</b><span>${check}</span></p>
  </section>`;
@@ -237,7 +246,7 @@ function detail(key){
  ${source?small((s===0?'最近更新 · ':'')+'健身房 · 来源　'+source):''}
  <figure class="plan-cover"><img src="${gif}" alt="${title}" decoding="async">
  <figcaption><span>${label}</span><b>${title}</b>${more}</figcaption></figure>
- ${coverGuide(key,cover)}
+ ${movementGuide(title,move?.key===key?move:null)}
  ${sessions[key]?'':small('仅收录了训练部位和时长，尚未核实原方案是否包含此动作。')}</div>`;
  if(!sessions[key]){
   return intro+heading('同系列方案')+'<div class="paper">'+partList(s)+'</div><p class="fine">以下方案可查看完整动作表。</p><div class="stack">'+
@@ -248,7 +257,7 @@ function detail(key){
  }
  return intro+heading('训练内容')+[0,1].map(g=>{
   const ids=dataFor(key,g);
-  return `<details class="group" ${g?'open':''}><summary>${g?'正式训练':'热身激活'} · ${ids.length} 个动作${icon('down')}</summary>${ids.map(moveLine).join('')}</details>`
+  return `<details class="group" ${g||ids.includes(route.moveId)?'open':''}><summary>${g?'正式训练':'热身激活'} · ${ids.length} 个动作${icon('down')}</summary>${ids.map(moveLine).join('')}</details>`
  }).join('')+bottom('start:'+key,'开始跟练');
 }
 function bottom(action,label,off=false){
@@ -288,19 +297,19 @@ screenEl.addEventListener('toggle',e=>{
 function moveLine(id){
  const {name,sets,reps}=moves[id];
  const note=notes[name],star=state.stars.includes(id);
- return `<details class="movement" ${openMove===id?'open':''}>
+ return `<details class="movement" id="move-${id}" ${route.moveId===id?'open':''}>
  <summary>${moveImage(id,true)}<span><b>${name}</b>${small(sets+' 组 · '+reps+(movementMedia[id].gif?' · 动图':''))}</span>${icon('next')}</summary>
  <div class="move-content">
  <div class="poster">${btn('star:'+id,icon('fav'),'star '+(star?'lit':''),star?'取消收藏':'收藏动作')}${preview(id)}</div>
- ${note?'<h3>动作要点</h3>'+note[0].map(t=>'<p>'+t+'</p>').join('')+btn('note:'+id,'知识卡 · 1 张'+icon('next'),'knowledge'):
-   '<p>'+name+'　'+sets+' 组 · '+reps+'</p>'}
+ ${movementGuide(name,moves[id])}
+ ${note?btn('note:'+id,'知识卡 · 1 张'+icon('next'),'knowledge'):''}
  ${btn('quick:'+id,'＋ 加入我的'+today()+'模板','add-move')}</div></details>`;
 }
 function detailNote(id){
- const {name}=moves[id], [,title,text]=notes[name];
+ const {name}=moves[id], [cues,title,text]=notes[name];
  const card=movementMedia[id].card;
  const picture=card?`<img class="note-card" src="${card}" alt="${title}">`:moveImage(id);
- sheet(sheetTop('知识卡')+'<h3>'+title+'</h3><div class="poster">'+picture+'</div><p>'+text+'</p>');
+ sheet(sheetTop('知识卡')+'<h3>'+title+'</h3><div class="poster">'+picture+'</div><p>'+text+'</p>'+cues.map(t=>'<p>'+t+'</p>').join(''));
 }
 function tabs(a,b,sel){
  return `<div class="tabs">${btn('mode:0',a,sel?'':'chosen')}${btn('mode:1',b,sel?'chosen':'')}</div>`;
@@ -359,6 +368,7 @@ function runner(){
  ${move?`<p>第 ${a.count+1} / ${move.sets} 组　${move.reps}</p><progress value="${a.index+1}" max="${a.ids.length}"></progress>${small('动作 '+(a.index+1)+' / '+a.ids.length)}`:''}
  </div><p class="fine">跟练演示 · ${move?'动作画面按名称人工匹配，仅供参考。':''}完成后仅在本浏览器生成演示记录。</p>
  ${move&&a.index<a.ids.length-1?btn('nextMove','下一个动作','light center'):''}
+ ${move?'<div class="paper inset">'+movementGuide(move.name)+'</div>':''}
  ${bottom('complete',a.cardio||a.index===a.ids.length-1&&a.count===move.sets-1?'结束并记录':'完成本组')}`;
 }
 function stepRun(skip=false){
@@ -468,10 +478,10 @@ screenEl.addEventListener('touchend',e=>{
  }
 },{passive:true});
 history.scrollRestoration='manual';
-const [initial,initialKey]=location.hash.slice(1).split('/');
+const [initial,initialKey]=location.hash.slice(1).split('/'), linkedDetail=detailLink();
 history.replaceState(route,'',location.protocol==='file:'?'#train':location.pathname+location.search);
 if(initial&&Object.hasOwn(captions,initial)&&initial!=='train')goto(initial);
-else if(initial==='detail'&&/^\d-\d$/.test(initialKey)&&series[initialKey[0]]?.[3][initialKey[2]])goto('detail',initialKey);
+else if(linkedDetail)goto('detail',initialKey,linkedDetail);
 else if(initial==='special'&&/^[5-8]$/.test(initialKey))goto('special',initialKey);
 else if(['split','favorites','journey','stamps'].includes(initial))goto(initial);
 else draw();

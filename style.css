@@ -117,6 +117,7 @@ button.row{width:100%}
 .guide-facts span{font-size:.82rem;color:var(--sub);white-space:nowrap}
 .guide-dose b{font-variant-numeric:tabular-nums;color:var(--deep);overflow-wrap:anywhere}
 .cover-guide h3{font-size:.97rem;margin:14px 0 9px}
+.cover-guide h3 span{color:var(--sub);font-size:.78rem;font-weight:400;margin-left:9px}
 .guide-steps{list-style:none;counter-reset:guide-step;margin:0;padding:0;display:grid;gap:9px}
 .guide-steps li,.guide-tip{display:grid;grid-template-columns:18px auto minmax(0,1fr);column-gap:8px;align-items:start;font-size:.91rem;line-height:1.65;color:#4f4339}
 .guide-steps li{counter-increment:guide-step}
@@ -155,7 +156,7 @@ details[open]>summary>.next{transform:rotate(-90deg)}
 .group{margin-bottom:12px}
 .group>summary,.knowledge{width:100%;border-radius:12px;padding:12px 14px;background:#f0e9e1;font-weight:650;font-size:.91rem}
 .group[open]>summary{background:#ebdfcd}
-.movement{margin-top:5px;overflow:hidden;border:1px solid transparent}
+.movement{margin-top:5px;overflow:hidden;border:1px solid transparent;scroll-margin-top:10px}
 .movement[open]{border:1px dashed #d4baa3}
 .movement summary{padding:8px 13px;gap:12px;font-size:.93rem;text-align:left}
 .movement summary span,.pick>span{flex:1}
@@ -170,7 +171,9 @@ details[open]>summary>.next{transform:rotate(-90deg)}
 .exercise .move-preview{margin-block:18px}
 .star{position:absolute;right:13px;top:13px;color:#7c6f63;background:#fffffff0;z-index:1}
 .star.lit .ico{fill:#ffdb6e;stroke:var(--brand)}
-.move-content p{font-size:.9rem;margin-top:6px}
+.move-content .cover-guide{background:white;border-radius:12px;padding:0 clamp(10px,3vw,16px) 12px}
+.move-content .guide-facts{border-top:0}
+.run-view .cover-guide{margin:0}
 .knowledge,.add-move{width:100%;margin-top:12px;background:#f1e5d5;color:#704c2a}
 .add-move{font-size:.88rem;background:white;border:1px solid var(--line)}
 .bottom{position:fixed;z-index:3;bottom:0;left:0;right:0;margin:auto;padding:12px 20px calc(17px + env(safe-area-inset-bottom));background:var(--bg);max-width:660px}
